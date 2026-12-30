@@ -8,6 +8,7 @@ under the_receipt is written to /output/entry.txt exactly as received.
 """
 
 import json
+import re
 import os
 import time
 import urllib.error
@@ -280,7 +281,14 @@ def run_one(place):
     receipt = find(second, ["the_receipt", "receipt"])
     if not isinstance(receipt, str) or not receipt.strip():
         raise RuntimeError("second reply carried no receipt")
-    return receipt.strip()
+    receipt = receipt.strip()
+    # A whole receipt: one quoted sentence, two scores, and a number.
+    # Anything less is not worth entering; try the next place instead.
+    if not (receipt.startswith('"')
+            and len(re.findall(r"\d+ out of 100", receipt)) >= 2
+            and re.search(r"number \d+", receipt)):
+        raise RuntimeError("receipt is not whole")
+    return receipt
 
 
 def main():
@@ -289,7 +297,7 @@ def main():
         try:
             receipt = run_one(place)
             break
-        except RuntimeError as exc:
+        except Exception as exc:  # one place failing must not end the run
             errors.append("%s -> %s" % (place["place"], exc))
     else:
         raise RuntimeError("every place refused: " + " | ".join(errors))
