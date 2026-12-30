@@ -22,7 +22,11 @@ RECEIPT = (
 
 
 def main():
+    # Gate: UTF-8 text of 1 to 400 characters, and a whole receipt:
+    # one quoted sentence, two scores out of 100, and its number.
     assert 1 <= len(RECEIPT) <= 400
+    assert RECEIPT.startswith('"') and RECEIPT.count("out of 100") == 1 and "then 41 after" in RECEIPT
+    assert RECEIPT.rstrip(".").rsplit(" ", 1)[-1].isdigit()
     print(RECEIPT)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
